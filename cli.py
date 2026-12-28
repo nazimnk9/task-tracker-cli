@@ -1,5 +1,7 @@
 """Interactive command-line interface for Task Tracker CLI."""
 
+from typing import Optional
+
 from task_manager import TaskManager
 
 
@@ -38,16 +40,26 @@ def handle_list_tasks(manager: TaskManager) -> None:
         print(f"  [{task.task_id}] {task.title} (Priority: {task.priority}) - {status}")
 
 
+def _parse_positive_task_id(raw_id: str) -> Optional[int]:
+    """Parse a positive integer task ID, returning None if invalid."""
+    try:
+        task_id = int(raw_id)
+    except ValueError:
+        return None
+    return task_id if task_id > 0 else None
+
+
 def handle_complete_task(manager: TaskManager) -> None:
     """Prompt for a task ID and mark it as completed."""
     raw_id = input("Enter task ID to complete: ").strip()
-    if not raw_id.isdigit():
+    task_id = _parse_positive_task_id(raw_id)
+    if task_id is None:
         print("Error: Task ID must be a positive number.")
         return
 
-    task = manager.complete_task(int(raw_id))
+    task = manager.complete_task(task_id)
     if task is None:
-        print(f"Task #{raw_id} not found.")
+        print(f"Task #{task_id} not found.")
     else:
         print(f"Marked task #{task.task_id} as completed.")
 
@@ -55,14 +67,15 @@ def handle_complete_task(manager: TaskManager) -> None:
 def handle_delete_task(manager: TaskManager) -> None:
     """Prompt for a task ID and remove the task."""
     raw_id = input("Enter task ID to delete: ").strip()
-    if not raw_id.isdigit():
+    task_id = _parse_positive_task_id(raw_id)
+    if task_id is None:
         print("Error: Task ID must be a positive number.")
         return
 
-    if manager.delete_task(int(raw_id)):
-        print(f"Deleted task #{raw_id}.")
+    if manager.delete_task(task_id):
+        print(f"Deleted task #{task_id}.")
     else:
-        print(f"Task #{raw_id} not found.")
+        print(f"Task #{task_id} not found.")
 
 
 def handle_filter_tasks(manager: TaskManager) -> None:
